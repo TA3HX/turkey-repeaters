@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Changed
+- Seven repeaters listed twice, once per original source, are merged into the record with the exact
+  position; its missing callsign and locator come from the other one (574 → 567 records, 2026-12-31).
+  `data/overrides.json` can now remove a record with `"remove": true`.
 - Repeater data is network-first in the service worker, so an update shows on the first visit; the
   cached copy answers offline or after 4 s (2026-12-31). Service worker cache v7.
 - The first visit opens in the browser's language (Turkish or English); a choice is remembered.

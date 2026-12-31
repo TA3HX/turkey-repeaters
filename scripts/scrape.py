@@ -26,6 +26,10 @@ def apply_overrides(records: list[dict]) -> list[dict]:
     if not overrides:
         return records
     print(f"[override] Applying {len(overrides)} override(s) ...")
+    # {"id": ..., "remove": true} drops a record (e.g. a duplicate from a second source)
+    removed = {ov["id"] for ov in overrides if ov.get("remove")}
+    records = [r for r in records if r["id"] not in removed]
+    overrides = [ov for ov in overrides if ov.get("id") not in removed]
     index = {r["id"]: i for i, r in enumerate(records)}
     for ov in overrides:
         ov_id = ov.get("id")

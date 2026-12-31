@@ -30,7 +30,8 @@ Live site: **https://repeaters.aprsagent.com/**
 
 The database was originally aggregated from several Turkish amateur radio sources. Automated
 scraping has since been removed and **the database is now maintained by hand** - corrections and
-additions live in `data/overrides.json` and are applied on every rebuild.
+additions live in `data/overrides.json` and are applied on every rebuild; an entry with
+`"remove": true` drops a record.
 [RepeaterBook](https://www.repeaterbook.com/row_repeaters/index2.php?state_id=TR) CSV can be
 imported manually for corrections and additions.
 
