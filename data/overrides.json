@@ -20,5 +20,11 @@
   {"id": "AT_287", "location": "Sakarat TRT"},
   {"id": "AT_35",  "location": "Sarıçınar"},
   {"id": "AT_36",  "location": "Sarıçınar"},
-  {"id": "AK_163", "location": "Çaldağ"}
+  {"id": "AK_163", "location": "Çaldağ"},
+  {"id": "AT_425", "band": "VHF", "offset": -0.6},
+  {"id": "AT_468", "band": "UHF", "offset": -7.6},
+  {"id": "AT_217", "location": "TA6UMI-L"},
+  {"id": "AT_231", "location": "KAYACIK"},
+  {"id": "AT_301", "location": "YM2KS-R"},
+  {"id": "AT_380", "location": "TA5ADB-L"}
 ]
