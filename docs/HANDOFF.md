@@ -46,7 +46,7 @@ Projenin güncel durumu, açık işler ve bilinen tuzaklar. Sürüm geçmişi `C
   - AK_280 / AT_430 (Kahramanmaraş 439.2375): yer Ahır Dağı mı, dernek adresi mi.
   - AK_345 / AT_513 (Tokat 439.175): "Bakırköy" büyük olasılıkla Zile Bayırköy.
   - AK_356 / AT_338 (Şanlıurfa 439.150): Atatürk Ormanı mı, Kaşmer Dağı mı.
-  - AK_281 / AT_448 (Kahramanmaraş 439.2625): Başkonuş Dağı mı, Elbistan mı.
+  - AK_281 / AT_448 (Kahramanmaraş 439.2625): Başkonuş Dağı adı yalnızca AK kaydında.
   - AK_7 / AT_436 (Adana 433.400): çağrı işaretleri farklı, ayrı kayıt sayıldı.
 - **AT_143 (Espiye İmamtepe) koordinatı şüpheli:** AT_141'deki İmam Tepe'den 58 km uzakta.
 - **EchoLink "-R" kayıtları** aynı rölenin EchoLink girişi; ayrı kayıt olarak bırakıldı.

@@ -45,6 +45,13 @@ README bir süre bunun tersini iddia ediyordu ("weekly automated data refresh", 
 multiple Turkish amateur radio sources", "refreshes automatically every Monday") ve düzeltildi.
 İleride gerçek bir otomatik çekme eklenirse README'nin de birlikte güncellenmesi gerekir.
 
+## Dış kaynaklardan veri alma
+
+- `amatortelsizcilik.com.tr`'ye istek atılmaz: toplu çekim, tek sayfa, betik, `curl` ya da alt ajan
+  fark etmez. Kullanım koşulları kazımayı ve yeniden yayımlamayı yasaklıyor; site sahibinin izni gerekir.
+- Başka bir siteden veri okumadan önce kullanım koşullarına bakılır; betikli ya da toplu erişim için
+  önce onay alınır.
+
 ## Konvansiyonlar
 
 - Elle düzeltmeler koda değil `data/overrides.json`'a yazılır — böylece yeniden üretimde kaybolmaz.
