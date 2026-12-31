@@ -3,7 +3,7 @@
 Türkçe konuş. Kullanıcı Türkçe çalışıyor.
 
 Türkiye amatör telsiz röle veritabanı — GitHub Pages üzerinde statik site.
-Canlı: <https://repeaters.aprsagent.com/> · Depo: `TA3HRJ/turkey-repeaters`
+Canlı: <https://repeaters.aprsagent.com/> · Depo: `TA3HX/turkey-repeaters`
 
 ## Yapı
 
@@ -27,7 +27,7 @@ python scripts/merge_repeaterbook.py path/to/export.csv
 ```
 
 `build_compact.py` sitenin gerçekte yüklediği dosyayı üretir — veri değiştiyse bunu çalıştırmadan
-yayın eksik kalır. Haftalık workflow da bunu çağırıyor.
+yayın eksik kalır. `scrape.py` ve elle tetiklenen workflow da bunu çağırıyor.
 
 ## Veri elle bakılıyor — otomatik çekme yok
 
@@ -49,8 +49,8 @@ multiple Turkish amateur radio sources", "refreshes automatically every Monday")
 - Elle düzeltmeler koda değil `data/overrides.json`'a yazılır — böylece yeniden üretimde kaybolmaz.
 - Şüpheli kayıtlar için `find_suspicious.py`, konum takma adları için `find_similar_locations.py`
   ve `apply_location_aliases.py` var; elle JSON düzenlemeden önce bunlara bak.
-- `.claude/settings.local.json` ve `.claude/launch.json` kişisel yerel ayardır, `.gitignore`'da;
-  commit'leme.
+- `.claude/settings.local.json` kişisel yerel ayardır, `.gitignore`'da; commit'leme.
+  `.claude/launch.json` (yerel önizleme sunucusu) depoda takip edilir.
 
 ## Oturum sonu
 

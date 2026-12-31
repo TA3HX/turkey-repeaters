@@ -10,13 +10,15 @@ Live site: **https://repeaters.aprsagent.com/**
 - Live search and filter by band, city, status — filters are shareable via URL (`?band=VHF&city=İzmir&tab=map`)
 - Interactive map (Leaflet, lazy-loaded on first use)
 - "Nearest" button: sorts repeaters by distance from your location
-- EN / TR language toggle; light theme by default, dark one click away and remembered - the
+- EN / TR, following the browser's language until the visitor chooses; light theme by default, dark one click away and remembered - the
   system setting is not followed, as on every aprsagent.com site
 - CSV export (filtered or full)
 - Client-side RepeaterBook CSV import (session only)
-- Installable PWA — works fully offline (service worker caches app + data)
+- Community votes per repeater (Working? / Location?), stored in Firebase with an anonymous sign-in
+- Installable PWA — the list, filters and exports work offline; the map needs a connection for its
+  tiles, and voting for Firebase
 - Manually maintained database; a GitHub Action rebuilds the published payload on demand
-- No login required, no backend, hosted free on GitHub Pages
+- No login required; static site on GitHub Pages, Firebase only for the votes
 - Part of the [aprsagent.com](https://aprsagent.com/#tools) tool family: shared look from
   `docs/assets/family.css`, a copy of the family standard at 1.0 with 1.1's `.legal` fix; the
   1.3 theme button sits in the page's own style. Change the standard first, then copy it here,
@@ -104,7 +106,7 @@ turkey-repeaters/
 
 ## Repeater JSON Schema
 
-Each record in `repeaters.json` contains:
+Main fields of each record in `repeaters.json`:
 
 | Field | Type | Description |
 |---|---|---|
@@ -114,18 +116,19 @@ Each record in `repeaters.json` contains:
 | `district` | string\|null | District (ilçe) |
 | `location` | string | Site name |
 | `frequency` | float | TX frequency (MHz) |
-| `offset` | float | Offset in MHz (−0.600 VHF, −7.600 UHF) |
+| `offset` | float | Offset in MHz (−0.600 VHF, −7.600 UHF, 0 for APRS / EchoLink; also 0 for cross-band, whose input is not recorded) |
 | `tone` | float\|null | CTCSS tone (Hz) |
-| `band` | string | VHF / UHF / APRS / ECHO |
+| `band` | string | VHF / UHF / APRS / ECHO / CROSS |
 | `mode` | string | FM / DMR / C4FM / D-STAR / NXDN |
 | `status` | bool | true = On-Air |
 | `licensed` | bool\|null | Licensed repeater |
 | `power_w` | int\|null | Power (Watts) |
 | `altitude_m` | int\|null | Altitude (metres) |
 | `lat` / `lon` | float\|null | GPS coordinates |
+| `coord_approx` | bool | true = city centre, not the site itself |
 | `ta_region` | string | TA0–TA9 region code |
 | `source` | string | Origin website |
-| `last_seen` | string | Date of last scrape |
+| `last_seen` | string | Date the entry was last confirmed |
 
 ---
 
@@ -136,12 +139,12 @@ All formats are available via the Export Wizard on the site:
 - **Generic CSV** — spreadsheet-compatible; UTF-8 with BOM, so Excel shows Turkish letters
 - **CHIRP CSV** — import into CHIRP software
 - **Anytone CPS CSV** — Anytone D890UV channel list
+- **GPX** — GPS waypoints (exact or approximate coords)
+- **KML** — Google Earth / Maps layer
 
 CHIRP and Anytone channels are analog FM, so DMR / NXDN / D-STAR-only and cross-band
 repeaters are left out of those two, and the wizard says how many. C4FM repeaters stay:
 they usually pass analog FM too.
-- **GPX** — GPS waypoints (exact or approximate coords)
-- **KML** — Google Earth / Maps layer
 
 ---
 

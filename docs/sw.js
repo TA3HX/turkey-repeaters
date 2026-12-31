@@ -4,12 +4,14 @@
  * Strategy:
  *  - Navigations (index.html): network-first, cache fallback — the app is
  *    always fresh online, and still opens fully offline.
- *  - Everything else (data JSON, CDN libs, tiles, icons): stale-while-
- *    revalidate — instant loads from cache, silently refreshed in background.
+ *  - Repeater data (data/*.json): network-first too, so a data update shows on
+ *    the first visit; the cached copy answers offline or after 4 s of waiting.
+ *  - Everything else (CSS, libraries, icons): stale-while-revalidate — instant
+ *    loads from cache, silently refreshed in background.
  *
  * Bump CACHE_VERSION when the precache list changes shape.
  */
-const CACHE_VERSION = "v6";
+const CACHE_VERSION = "v7";
 const CACHE_NAME = `ta-repeaters-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -42,6 +44,22 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+function dataNetworkFirst(req) {
+  const cached = () => caches.match(req);
+  const net = fetch(req, { cache: "no-cache" })
+    .then((res) => {
+      if (!res.ok) return cached().then((c) => c || res);
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+      return res;
+    })
+    .catch(() => cached().then((c) => c || Response.error()));
+  const slow = new Promise((ok) => setTimeout(ok, 4000))
+    .then(cached)
+    .then((c) => c || net);
+  return Promise.race([net, slow]);
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -60,6 +78,11 @@ self.addEventListener("fetch", (e) => {
         })
         .catch(() => caches.match("./index.html"))
     );
+    return;
+  }
+
+  if (url.origin === self.location.origin && url.pathname.includes("/data/")) {
+    e.respondWith(dataNetworkFirst(req));
     return;
   }
 

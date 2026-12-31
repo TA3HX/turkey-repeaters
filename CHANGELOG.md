@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Changed
+- Repeater data is network-first in the service worker, so an update shows on the first visit; the
+  cached copy answers offline or after 4 s (2026-12-31). Service worker cache v7.
+- The first visit opens in the browser's language (Turkish or English); a choice is remembered.
+- Repository links point to `TA3HX/turkey-repeaters`; page description and canonical address added.
+- Export wizard closes with Esc and returns focus; column headers sort from the keyboard and
+  announce the order; checkboxes and vote buttons have spoken names; the Band column sorts.
 - Head theme script also sets the mobile browser bar colour for a saved dark theme (family 1.4).
 - aprsagent.com family look (2026-10-10): `docs/assets/family.css` (paper background, Maidenhead
   grid, airmail strip, mono uppercase headings, 2px corners), family header bar with link back to
@@ -28,6 +34,13 @@
 - Mode filter, TA region filter, frequency conflict filter, plate number column.
 
 ### Fixed
+- AT_425 and AT_468 had a band that contradicted their frequency, and so the other band's offset;
+  band and offset now follow the frequency (2026-12-31).
+- Export wizard: no band ticked exported everything; the GPX / KML count included records without a
+  usable position; rows imported from RepeaterBook were never exported.
+- Switching the language left the status column in the previous one; map popups had English labels.
+- City filter is in Turkish alphabetical order; an empty result says so.
+- Text from an imported CSV is escaped before it reaches the page.
 - Smaller fixes from the 2026-10-22 scan (2026-10-23): cross-band repeaters can be filtered,
   shown on the map legend and chosen in the export wizard, and are left out of CHIRP / Anytone
   (their input frequency is not in the data); Anytone exports encode CTCSS but no longer require

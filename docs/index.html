@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Turkey Amateur Radio Repeaters / Türkiye Amatör Telsiz Röleleri</title>
+  <meta name="description" content="Türkiye'deki amatör telsiz röleleri: aranabilir liste ve harita; CHIRP, AnyTone, GPX, KML ve CSV olarak dışa aktarım. / Amateur radio repeaters in Turkey: searchable list and map with CHIRP, AnyTone, GPX, KML and CSV export."/>
+  <link rel="canonical" href="https://repeaters.aprsagent.com/"/>
   <meta name="theme-color" content="#f6f3ea"/>
   <link rel="manifest" href="manifest.json"/>
   <link rel="icon" href="assets/icon-192.png" type="image/png"/>
@@ -58,6 +60,9 @@
     .btn.sm{padding:8px 13px;font-size:12px;display:inline-flex;align-items:center;gap:6px;line-height:1.2}
     .btn.sm svg{width:14px;height:14px;flex:none}
     .btn:disabled{opacity:.6;cursor:wait}
+    #wiz-go:disabled{cursor:not-allowed}
+    table#rt tbody td.empty-row{padding:22px 12px;white-space:normal;color:var(--fg2)}
+    table#rt thead th:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
 
     /* STATS */
     .stats-bar{border-bottom:1px solid var(--line);font:12px var(--mono);letter-spacing:.04em;color:var(--fg2)}
@@ -208,7 +213,7 @@
       <button type="button" data-lang="en" aria-pressed="true" onclick="setLang('en')">EN</button>
       <button type="button" data-lang="tr" aria-pressed="false" onclick="setLang('tr')">TR</button>
     </div>
-    <a class="ghl" href="https://github.com/TA3HRJ/turkey-repeaters" rel="noopener">GitHub ↗</a>
+    <a class="ghl" href="https://github.com/TA3HX/turkey-repeaters" rel="noopener">GitHub ↗</a>
   </div>
 </header>
 <dialog class="fam-logo" id="fam-logo" aria-label="APRS-Agent logo">
@@ -329,7 +334,7 @@
 <div id="rb-panel">
   <h3 id="rb-title">RepeaterBook CSV Import</h3>
   <p id="rb-desc">Download CSV from RepeaterBook (Turkey filter), select the file. Matching repeaters updated, new ones added. <strong>Session only</strong> — run <code>merge_repeaterbook.py</code> to make permanent.</p>
-  <input type="file" id="rb-file" accept=".csv" onchange="importRepeaterBook(this)"/>
+  <input type="file" id="rb-file" accept=".csv" aria-labelledby="rb-title" onchange="importRepeaterBook(this)"/>
   <span id="rb-status"></span>
 </div>
 </div>
@@ -350,7 +355,7 @@
           <th data-col="frequency" id="th-freq">Freq (MHz)</th>
           <th data-col="offset" id="th-offset">Offset</th>
           <th data-col="tone" id="th-tone">Tone</th>
-          <th data-col="band" class="no-sort" id="th-band">Band</th>
+          <th data-col="band" id="th-band">Band</th>
           <th data-col="mode" id="th-mode">Mode</th>
           <th data-col="plate" id="th-plate">Plate</th>
           <th data-col="city" id="th-city">City</th>
@@ -431,7 +436,7 @@
       <span data-i="fam_lic">Code MIT · data for personal use</span>
       <a href="#about" onclick="switchTab('about');scrollTo(0,0);return false" data-i="fam_about">About</a>
       <a href="https://www.repeaterbook.com" rel="noopener">RepeaterBook</a>
-      <a href="https://github.com/TA3HRJ/turkey-repeaters" rel="noopener">GitHub</a>
+      <a href="https://github.com/TA3HX/turkey-repeaters" rel="noopener">GitHub</a>
       <span class="sp"></span>
       <span data-i="fam_op">Operated by</span> <a href="https://www.qrz.com/db/TA3HX" rel="noopener">TA3HX</a>
     </div>
@@ -442,7 +447,7 @@
 
 <!-- EXPORT WIZARD MODAL -->
 <div class="overlay" id="export-overlay" onclick="overlayClick(event)">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
     <h2 id="wiz-title">Export Wizard <button class="modal-close" type="button" onclick="closeExportWizard()" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></h2>
 
     <!-- Source -->
@@ -624,6 +629,8 @@ const STRINGS = {
     wizApproxLbl:"Include approximate coordinates (city center)",
     wizApproxNote:"Approximate pins will use a different icon and warning label.",
     crossBand:"Cross-band",
+    noMatch:"No repeater matches these filters.", loadErr:"The repeater list could not be loaded. Check your connection and reload the page.",
+    selAll:"Select all shown", rbDone:(n)=>`${n} records imported`,
     wizCrossSkip:(n)=>`${n} cross-band repeater${n===1?"":"s"} left out: the input frequency on the other band is not in the data.`,
     wizDigSkip:(n)=>`${n} digital-only repeater${n===1?"":"s"} (DMR / NXDN / D-STAR) left out: an analog channel cannot use ${n===1?"it":"them"}.`,
     wizWarnOver:(n,lim)=>`${n} repeaters match, limit is ${lim}. Only the top ${lim} will be exported based on priority.`,
@@ -634,7 +641,7 @@ const STRINGS = {
     tabAbout:"About", abTitle:"About",
     abP1:"A searchable, filterable and exportable list and map of amateur radio repeaters in Turkey: frequency, offset, tone, mode, site and TA region, with export to CHIRP, AnyTone CPS, GPX and KML.",
     abP2:"The database was first compiled from several Turkish amateur radio sources and RepeaterBook. Automated collection has been removed and it is now <strong>maintained by hand</strong>. The <code>source</code> and <code>last_seen</code> fields show where a record came from and when it was last confirmed; they are not refreshed automatically.",
-    abP3:"Spotted a wrong or missing repeater? <a href=\"https://github.com/TA3HRJ/turkey-repeaters/issues\" rel=\"noopener\">Report it on GitHub</a>. Votes in the Community column (Working? / Location?) help prioritise corrections; they are anonymous and need no login.",
+    abP3:"Spotted a wrong or missing repeater? <a href=\"https://github.com/TA3HX/turkey-repeaters/issues\" rel=\"noopener\">Report it on GitHub</a>. Votes in the Community column (Working? / Location?) help prioritise corrections; they are anonymous and need no login.",
     lgTmTitle:"Trademarks",
     lgTm1:"Brand, product, organisation and company names on this site are trademarks or registered trademarks of their respective owners and are used only for identification.",
     lgTmAprs:"APRS® is a registered trademark of APRS Software and Bob Bruninga, WB4APR (SK), who created APRS and gave the hobby the protocol.",
@@ -678,6 +685,8 @@ const STRINGS = {
     wizApproxLbl:"Yaklaşık koordinatları dahil et (şehir merkezi)",
     wizApproxNote:"Yaklaşık pinler farklı ikon ve uyarı etiketiyle gösterilir.",
     crossBand:"Çapraz bant",
+    noMatch:"Bu filtrelere uyan röle yok.", loadErr:"Röle listesi yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.",
+    selAll:"Gösterilenlerin hepsini seç", rbDone:(n)=>`${n} kayıt içe aktarıldı`,
     wizCrossSkip:(n)=>`${n} çapraz bant röle dışarıda bırakıldı: diğer banttaki giriş frekansı veride yok.`,
     wizDigSkip:(n)=>`${n} yalnızca dijital röle (DMR / NXDN / D-STAR) dışarıda bırakıldı: analog kanal bunlarla çalışmaz.`,
     wizWarnOver:(n,lim)=>`${n} röle eşleşti, limit ${lim}. Öncelik sırasına göre yalnızca ${lim} dışa aktarılacak.`,
@@ -688,7 +697,7 @@ const STRINGS = {
     tabAbout:"Hakkında", abTitle:"Hakkında",
     abP1:"Türkiye'deki amatör telsiz rölelerinin aranabilir, filtrelenebilir ve dışa aktarılabilir listesi ve haritası: frekans, kayma, ton, mod, konum ve TA bölgesi; CHIRP, AnyTone CPS, GPX ve KML biçiminde dışa aktarım.",
     abP2:"Veritabanı başlangıçta çeşitli Türk amatör telsiz kaynaklarından ve RepeaterBook'tan derlendi. Otomatik toplama kaldırıldı; artık <strong>elle bakılıyor</strong>. Kayıtlardaki <code>source</code> ve <code>last_seen</code> alanları kaydın nereden geldiğini ve en son ne zaman doğrulandığını gösterir; kendiliğinden yenilenmez.",
-    abP3:"Hatalı ya da eksik bir röle mi gördünüz? <a href=\"https://github.com/TA3HRJ/turkey-repeaters/issues\" rel=\"noopener\">GitHub'da bildirin</a>. Topluluk sütunundaki oylar (Çalışıyor? / Konum?) düzeltmeleri önceliklendirmeye yardım eder; anonimdir, oturum açmak gerekmez.",
+    abP3:"Hatalı ya da eksik bir röle mi gördünüz? <a href=\"https://github.com/TA3HX/turkey-repeaters/issues\" rel=\"noopener\">GitHub'da bildirin</a>. Topluluk sütunundaki oylar (Çalışıyor? / Konum?) düzeltmeleri önceliklendirmeye yardım eder; anonimdir, oturum açmak gerekmez.",
     lgTmTitle:"Ticari markalar",
     lgTm1:"Bu sitede geçen marka, ürün, kurum ve şirket adları sahiplerinin ticari markaları ya da tescilli ticari markalarıdır ve yalnızca tanımlama amacıyla kullanılır.",
     lgTmAprs:"APRS®, APRS Software ile APRS'i tasarlayan ve bu protokolü amatör telsizciliğe kazandıran Bob Bruninga WB4APR'ın (SK) tescilli markasıdır.",
@@ -785,6 +794,7 @@ function applyStrings(){
   document.getElementById("map-leg-on").textContent=s.mapLegOn;
   document.getElementById("map-leg-off").textContent=s.mapLegOff;
   document.querySelectorAll("[data-i]").forEach(el=>{const v=s[el.dataset.i];if(v!=null)el.innerHTML=v});
+  document.getElementById("chk-all").title=s.selAll;
   document.title=s.title;
   document.documentElement.lang=lang;
   updateStats();
@@ -799,6 +809,7 @@ function setLang(l){
   updateLangButtons();
   try{localStorage.setItem("lang",lang)}catch(e){}
   applyStrings();
+  if(allData.length) renderTable(filteredData);
   if(map) updateMapMarkers();
   stateToURL();
 }
@@ -807,7 +818,6 @@ function setLang(l){
 // Theme (dark / light)
 // ============================================================
 function updateThemeButton(){
-  const dark=document.documentElement.dataset.theme==="dark";
   const meta=document.querySelector("meta[name=theme-color]");
   if(meta) meta.content=cssVar("--bg");
 }
@@ -926,11 +936,20 @@ document.querySelectorAll("table#rt thead th[data-col]").forEach(th=>{
   th.addEventListener("click",()=>{
     const col=th.getAttribute("data-col");
     if(sortCol===col) sortDir*=-1; else{sortCol=col;sortDir=1}
-    document.querySelectorAll("table#rt thead th").forEach(h=>{h.classList.remove("sort-asc","sort-desc")});
-    th.classList.add(sortDir===1?"sort-asc":"sort-desc");
+    markSort();
     renderTable(filteredData);
   });
+  th.tabIndex=0;
+  th.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();th.click()}});
 });
+function markSort(){
+  document.querySelectorAll("table#rt thead th").forEach(h=>{
+    const on=sortCol!=null&&h.dataset.col===sortCol;
+    h.classList.toggle("sort-asc",on&&sortDir===1);
+    h.classList.toggle("sort-desc",on&&sortDir!==1);
+    if(on) h.setAttribute("aria-sort",sortDir===1?"ascending":"descending"); else h.removeAttribute("aria-sort");
+  });
+}
 
 function sortData(data){
   if(!sortCol) return data;
@@ -971,6 +990,10 @@ function fmtOff(o){
   return s+Math.abs(o).toFixed(3);
 }
 
+function esc(v){
+  return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function renderTable(data){
   const sorted=sortData(data);
   const tbody=document.getElementById("tbody");
@@ -981,7 +1004,7 @@ function renderTable(data){
     tr.dataset.id=r.id;
     // Checkbox
     const tdChk=document.createElement("td");
-    tdChk.innerHTML=`<input type="checkbox" class="row-chk" data-id="${r.id}" ${selectedIds.has(r.id)?"checked":""}/>`;
+    tdChk.innerHTML=`<input type="checkbox" class="row-chk" data-id="${r.id}" aria-label="${esc([r.callsign,r.city,r.location].filter(Boolean).join(" "))}" ${selectedIds.has(r.id)?"checked":""}/>`;
     tr.appendChild(tdChk);
     // Status
     const tdSt=document.createElement("td");
@@ -993,11 +1016,11 @@ function renderTable(data){
       fmtOff(r.offset),
       r.tone?r.tone.toFixed(1):"—",
       bandBadge(r.band),
-      r.mode||"FM",
+      esc(r.mode||"FM"),
       getPlate(r.city)||"—",
-      r.city||"—",
-      r.location||"—",
-      r.callsign||"—",
+      esc(r.city||"—"),
+      esc(r.location||"—"),
+      esc(r.callsign||"—"),
       r.power_w!=null?r.power_w:"—",
       r.altitude_m!=null?r.altitude_m:"—",
       r.ta_region||"—",
@@ -1016,6 +1039,11 @@ function renderTable(data){
     tr.appendChild(tdVote);
     frag.appendChild(tr);
   });
+  if(!sorted.length&&allData.length){
+    const tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=17;td.className="empty-row";td.textContent=t("noMatch");
+    tr.appendChild(td);frag.appendChild(tr);
+  }
   tbody.innerHTML="";
   tbody.appendChild(frag);
   // Attach checkbox listeners
@@ -1051,10 +1079,11 @@ function updateStats(){
 // Filters
 // ============================================================
 function populateCityFilter(data){
-  const cities=[...new Set(data.map(r=>r.city).filter(Boolean))].sort();
-  const sel=document.getElementById("filter-city");
+  const cities=[...new Set(data.map(r=>r.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr"));
+  const sel=document.getElementById("filter-city"),was=sel.value;
   while(sel.options.length>1) sel.remove(1);
   cities.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;sel.appendChild(o)});
+  setSelect("filter-city",was);
 }
 
 // Search ignores Turkish diacritics and case: "istanbul", "ISTANBUL" and "İstanbul" all match.
@@ -1098,9 +1127,7 @@ function applyFilters(){
   // Auto-sort by frequency when conflict mode is active so same-freq repeaters are adjacent
   if(conflictVal==="yes"&&sortCol!=="frequency"){
     sortCol="frequency"; sortDir=1;
-    document.querySelectorAll("table#rt thead th").forEach(h=>h.classList.remove("sort-asc","sort-desc"));
-    const thF=document.querySelector("table#rt thead th[data-col='frequency']");
-    if(thF) thF.classList.add("sort-asc");
+    markSort();
   }
   renderTable(filteredData);
   if(activeTab==="map") updateMapMarkers();
@@ -1176,7 +1203,8 @@ function loadData(){
       applyStrings();
     })
     .catch(err=>{
-      document.getElementById("tbody").innerHTML=`<tr><td colspan="17" style="padding:20px;color:red">${err.message}</td></tr>`;
+      console.error(err);
+      document.getElementById("tbody").innerHTML=`<tr><td colspan="17" class="empty-row">${t("loadErr")}</td></tr>`;
       document.getElementById("stat-total").textContent="0";
     });
 }
@@ -1206,9 +1234,7 @@ function findNearest(){
     userPos={lat:pos.coords.latitude,lon:pos.coords.longitude};
     computeDistances();
     sortCol="_dist";sortDir=1;
-    document.querySelectorAll("table#rt thead th").forEach(h=>h.classList.remove("sort-asc","sort-desc"));
-    const thD=document.querySelector("table#rt thead th[data-col='_dist']");
-    if(thD) thD.classList.add("sort-asc");
+    markSort();
     renderTable(filteredData);
     showUserMarker();
     btn.disabled=false;lbl.textContent=t("nearest");
@@ -1245,11 +1271,21 @@ function buildTACheckboxes(){
 // ============================================================
 // Export Wizard
 // ============================================================
+let wizReturnFocus=null;
 function openExportWizard(){
+  wizReturnFocus=document.activeElement;
   document.getElementById("export-overlay").classList.add("open");
   wizUpdate();
+  document.querySelector("#export-overlay .modal-close").focus();
 }
-function closeExportWizard(){document.getElementById("export-overlay").classList.remove("open")}
+function closeExportWizard(){
+  document.getElementById("export-overlay").classList.remove("open");
+  if(wizReturnFocus) wizReturnFocus.focus();
+  wizReturnFocus=null;
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&document.getElementById("export-overlay").classList.contains("open")) closeExportWizard();
+});
 function overlayClick(e){if(e.target===document.getElementById("export-overlay")) closeExportWizard()}
 
 function wizGetPool(){
@@ -1260,11 +1296,9 @@ function wizGetPool(){
 function wizApplyFilters(pool){
   const bands=[...document.querySelectorAll(".wiz-band:checked")].map(c=>c.value);
   const tas=[...document.querySelectorAll(".wiz-ta:checked")].map(c=>c.value);
-  return pool.filter(r=>{
-    if(bands.length&&!bands.includes((r.band||"").toUpperCase())) return false;
-    if(tas.length&&!tas.includes(r.ta_region)) return false;
-    return true;
-  });
+  // Rows imported from RepeaterBook have no TA region: they pass while every region is ticked.
+  const allTA=!document.querySelector(".wiz-ta:not(:checked)");
+  return pool.filter(r=>bands.includes((r.band||"").toUpperCase())&&(allTA||tas.includes(r.ta_region)));
 }
 
 // CHIRP and Anytone exports write analog FM channels; a DMR / NXDN / D-STAR repeater is
@@ -1278,7 +1312,13 @@ function isAnalogFmt(fmt){return fmt==="chirp"||fmt==="anytone"}
 // data, so a channel would transmit where the repeater does not listen.
 function isCrossBand(r){return (r.band||"").toUpperCase()==="CROSS"}
 function isUnusableAnalog(r){return isDigitalOnly(r)||isCrossBand(r)}
-function wizDropDigital(pool,fmt){return isAnalogFmt(fmt)?pool.filter(r=>!isUnusableAnalog(r)):pool}
+// GPX / KML hold only records with coordinates, and approximate ones only when asked for.
+function hasPin(r){return r.lat&&r.lon&&(!r.coord_approx||document.getElementById("wiz-approx-coords").checked)}
+function wizUsable(pool,fmt){
+  if(isAnalogFmt(fmt)) return pool.filter(r=>!isUnusableAnalog(r));
+  if(fmt==="gpx"||fmt==="kml") return pool.filter(hasPin);
+  return pool;
+}
 
 function wizApplyPriority(pool){
   const prio=document.querySelector("input[name=wiz-prio]:checked")?.value||"status";
@@ -1298,7 +1338,7 @@ function wizUpdate(){
   let pool=wizApplyFilters(wizGetPool());
   const nDig=isAnalogFmt(fmt)?pool.filter(isDigitalOnly).length:0;
   const nCross=isAnalogFmt(fmt)?pool.filter(isCrossBand).length:0;
-  pool=wizDropDigital(pool,fmt);
+  pool=wizUsable(pool,fmt);
   const digNote=document.getElementById("wiz-dig-note");
   digNote.textContent=[nDig?t("wizDigSkip",nDig):"",nCross?t("wizCrossSkip",nCross):""].filter(Boolean).join(" ");
   digNote.hidden=!(nDig||nCross);
@@ -1319,6 +1359,7 @@ function wizUpdate(){
   }
 
   document.getElementById("wiz-count-label").textContent=t("wizCountLabel",exportPool.length);
+  document.getElementById("wiz-go").disabled=!exportPool.length;
 
   // Format note + approx coords toggle visibility
   const notes=STRINGS[lang].wizFmtNotes||{};
@@ -1333,7 +1374,7 @@ function wizUpdate(){
 
 function _getExportPool(){
   const lim=parseInt(document.querySelector("input[name=wiz-lim]:checked")?.value||"0");
-  let pool=wizDropDigital(wizApplyFilters(wizGetPool()),wizFmt());
+  let pool=wizUsable(wizApplyFilters(wizGetPool()),wizFmt());
   if(lim>0&&pool.length>lim) pool=wizApplyPriority(pool).slice(0,lim);
   return pool;
 }
@@ -1350,6 +1391,7 @@ function _download(content,filename,mime){
   a.href=URL.createObjectURL(blob);
   a.download=filename;
   a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 function _dateStr(){return new Date().toISOString().slice(0,10)}
 
@@ -1519,7 +1561,7 @@ function importRepeaterBook(input){
         status:true,ta_region:"",source:"RepeaterBook (imported)"
       });
     }
-    document.getElementById("rb-status").textContent=`✓ ${rbData.length} records imported`;
+    document.getElementById("rb-status").textContent="✓ "+t("rbDone",rbData.length);
     populateCityFilter([...allData,...rbData]);
     if(userPos) computeDistances();
     applyFilters();
@@ -1605,14 +1647,14 @@ function updateMapMarkers(){
     const statusColor=r.status?"var(--on-air)":"var(--off-air)";
     const approxNote=r.coord_approx?`<div style="color:var(--copper);font-size:12px;margin-top:4px">~ ${t("coordApprox")}</div>`:"";
     m.bindPopup(`<div class="pop">
-      <strong>${r.callsign||r.location||r.city}</strong>
+      <strong>${esc(r.callsign||r.location||r.city)}</strong>
       <div style="color:${statusColor};font-weight:600;margin:2px 0">${statusTxt}</div>
-      <div><b>${(r.frequency||0).toFixed(4)} MHz</b> ${r.band||""} ${r.mode||"FM"}</div>
-      ${r.offset?`<div>Offset: ${fmtOff(r.offset)} MHz</div>`:""}
-      ${r.tone?`<div>Tone: ${r.tone.toFixed(1)} Hz</div>`:""}
-      <div>${r.city||""}${r.district?" / "+r.district:""}</div>
-      ${r.location?`<div class="muted">${r.location}</div>`:""}
-      ${r.power_w!=null?`<div>${r.power_w}W`:""}${r.altitude_m!=null?` · ${r.altitude_m}m`:""}${r.power_w!=null?"</div>":""}
+      <div><b>${(r.frequency||0).toFixed(4)} MHz</b> ${r.band||""} ${esc(r.mode||"FM")}</div>
+      ${r.offset?`<div>${t("thOffset")}: ${fmtOff(r.offset)} MHz</div>`:""}
+      ${r.tone?`<div>${t("thTone")}: ${r.tone.toFixed(1)} Hz</div>`:""}
+      <div>${esc(r.city||"")}${r.district?" / "+esc(r.district):""}</div>
+      ${r.location?`<div class="muted">${esc(r.location)}</div>`:""}
+      <div>${[r.power_w!=null?r.power_w+" W":"",r.altitude_m!=null?r.altitude_m+" m":""].filter(Boolean).join(" · ")}</div>
       ${r.ta_region?`<div class="muted" style="font-size:12px">${r.ta_region}</div>`:""}
       ${approxNote}
     </div>`,{maxWidth:260});
@@ -1703,7 +1745,7 @@ function buildVoteCell(id){
   const lNoC=my.l===false?"voted":"";
 
   // Labels live in the column header; each button carries them as a tooltip.
-  const btn=(f,val,cls,n,lbl)=>`<button class="vote-btn ${val?"vb-yes":"vb-no"} ${cls}" onclick="castVote('${id}','${f}',${val})" title="${lbl} ${t(val?"cvYes":"cvNo")}">${val?"&#10003;":"&#10007;"}${n?'<span class="vote-score">'+n+'</span>':''}</button>`;
+  const btn=(f,val,cls,n,lbl)=>`<button class="vote-btn ${val?"vb-yes":"vb-no"} ${cls}" onclick="castVote('${id}','${f}',${val})" title="${lbl} ${t(val?"cvYes":"cvNo")}" aria-label="${lbl} ${t(val?"cvYes":"cvNo")}${n?" ("+n+")":""}">${val?"&#10003;":"&#10007;"}${n?'<span class="vote-score">'+n+'</span>':''}</button>`;
   return `<span class="vote-row" title="${t("cvWorking")}">${btn("w",true,wYesC,v.wy,t("cvWorking"))}${btn("w",false,wNoC,v.wn,t("cvWorking"))}</span><span class="vote-sep"></span><span class="vote-row" title="${t("cvLocation")}">${btn("l",true,lYesC,v.ly,t("cvLocation"))}${btn("l",false,lNoC,v.ln,t("cvLocation"))}</span>`;
 }
 
@@ -1768,10 +1810,10 @@ function refreshVoteCell(id){
 // Init
 // ============================================================
 document.addEventListener("DOMContentLoaded",()=>{
-  // Language: URL param wins, then last saved choice.
+  // Language: URL param wins, then last saved choice, then the browser's language.
   const p=new URLSearchParams(location.search);
   let savedLang=null; try{savedLang=localStorage.getItem("lang")}catch(e){}
-  const l=p.get("lang")||savedLang;
+  const l=p.get("lang")||savedLang||(/^tr/i.test(navigator.language||"")?"tr":"en");
   if(l==="tr"||l==="en") lang=l;
   updateLangButtons();
   updateThemeButton();
