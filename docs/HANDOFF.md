@@ -10,7 +10,7 @@ Projenin güncel durumu, açık işler ve bilinen tuzaklar. Sürüm geçmişi `C
   çekiliyor. GitHub Pages yedek; "built" durumu canlı sitenin güncellendiğini göstermez. Yayın,
   canlıdaki `sw.js` sürümüne ve `data/repeaters.min.json` içindeki `count` değerine bakılarak
   doğrulanır. `docs/CNAME` ve Pages ayarları değiştirilmez.
-- Veri: 567 kayıt. `repeaters.json` ile `repeaters.min.json` alan alan aynı.
+- Veri: 523 kayıt. `repeaters.json` ile `repeaters.min.json` alan alan aynı.
 - Service worker önbelleği `v7`.
 - Repodaki `firestore.rules` yayındaki kural (2026-10-23'te canlıda denendi).
 
@@ -23,6 +23,10 @@ Projenin güncel durumu, açık işler ve bilinen tuzaklar. Sürüm geçmişi `C
 - **Çift kayıtlar:** iki kaynaktan birebir aynı ad ve frekansla gelen 7 röle birleştirildi (574 → 567).
   Kesin koordinatlı AT kaydı kaldı; AK kaydındaki çağrı işareti ve locator ona taşındı. Eşleşmeler
   `overrides.json`'da (`"remove": true, "merged_into"`). Silinen kayıtlarda oy yoktu.
+- **Farklı adlarla yazılmış çiftler:** 44 kayıt daha birleştirildi (567 → 523): 39'u iki kaynakta ayrı
+  yazımla geçen röleler, 5'i aynı kaynaktaki ya da komşu ildeki tekrarlar. 10 eksik çağrı işareti
+  taşındı. Bunlardan AK_191'in frekansı 144.8 yerine 144800 yazılmıştı. AK_88 ve AK_89'daki 3 oy
+  taşınmadı. AT_20 ve AT_264'ün tonu boş bırakıldı: kaynaklar çelişiyor (100.0 / 88.5 ya da tonsuz).
 - **Service worker:** `data/*.json` artık network-first (4 sn içinde yanıt yoksa ya da çevrimdışıysa
   önbellek). Veri güncellemesi ilk açılışta görünüyor.
 - **Sihirbaz:** hiçbir bant seçili değilken her şeyi dışa aktarıyordu; GPX/KML'de yazılan sayı dosyaya
@@ -38,10 +42,14 @@ Projenin güncel durumu, açık işler ve bilinen tuzaklar. Sürüm geçmişi `C
 
 - **AT_345 (Zonguldak Ereğli, 145.600) durumu belirsiz:** kaynakların biri pasif, diğeri aktif diyordu.
   Kalan kayıttaki "pasif" korundu; doğrulanmadı.
-- **Olası başka çiftler (41 grup):** aynı şehir, frekans ve mod iki kaynakta (AT_/AK_) farklı adlarla
-  geçiyor (ör. "Kale Tepesi" / "Eregli / KALE TP"). Bir kısmı gerçekten ayrı röle, özellikle 144.8 APRS
-  gruplarında; tek tek bakılmalı. AK_88 ve AK_89'da oy var: silinirse oylar görünmez olur, sayaçlar
-  taşınmaz.
+- **Kesinleşmeyen eşleşmeler** (iki kayıt da duruyor):
+  - AK_280 / AT_430 (Kahramanmaraş 439.2375): yer Ahır Dağı mı, dernek adresi mi.
+  - AK_345 / AT_513 (Tokat 439.175): "Bakırköy" büyük olasılıkla Zile Bayırköy.
+  - AK_356 / AT_338 (Şanlıurfa 439.150): Atatürk Ormanı mı, Kaşmer Dağı mı.
+  - AK_281 / AT_448 (Kahramanmaraş 439.2625): Başkonuş Dağı mı, Elbistan mı.
+  - AK_7 / AT_436 (Adana 433.400): çağrı işaretleri farklı, ayrı kayıt sayıldı.
+- **AT_143 (Espiye İmamtepe) koordinatı şüpheli:** AT_141'deki İmam Tepe'den 58 km uzakta.
+- **EchoLink "-R" kayıtları** aynı rölenin EchoLink girişi; ayrı kayıt olarak bırakıldı.
 - **Aynı kanal adları:** aynı yerdeki VHF ve UHF röleler 10 karakterlik adda çakışıyor (76 ad).
 - **family.css bir kopya:** 1.0 + 1.1'in `.legal` düzeltmesi. Standarttaki 1.2 paleti harita ve rozet
   renklerini değiştirirdi. Eşitlemek için: `wrap bar` → `wrap fam-row`, renkleri gözle kontrol et,
