@@ -2,13 +2,14 @@
 
 Türkçe konuş. Kullanıcı Türkçe çalışıyor.
 
-Türkiye amatör telsiz röle veritabanı — GitHub Pages üzerinde statik site.
+Türkiye amatör telsiz röle veritabanı — statik site. Canlı adres 2026-12-28'den beri GitHub Pages'te
+değil, projenin kendi sunucusunda; `master`'a push edilen sürümü en geç ~10 dakikada kendisi çeker.
 Canlı: <https://repeaters.aprsagent.com/> · Depo: `TA3HX/turkey-repeaters`
 
 ## Yapı
 
 ```
-docs/            # GitHub Pages kökü — yayınlanan her şey burada
+docs/            # site kökü — yayınlanan her şey burada
 ├── index.html   # tüm site tek dosyada
 ├── data/        # repeaters.json + repeaters.min.json (site bunu yükler)
 ├── sw.js        # service worker (PWA)

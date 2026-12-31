@@ -18,7 +18,7 @@ Live site: **https://repeaters.aprsagent.com/**
 - Installable PWA — the list, filters and exports work offline; the map needs a connection for its
   tiles, and voting for Firebase
 - Manually maintained database; a GitHub Action rebuilds the published payload on demand
-- No login required; static site on GitHub Pages, Firebase only for the votes
+- No login required; a static site, with Firebase only for the votes
 - Part of the [aprsagent.com](https://aprsagent.com/#tools) tool family: shared look from
   `docs/assets/family.css`, a copy of the family standard at 1.0 with 1.1's `.legal` fix; the
   1.3 theme button sits in the page's own style. Change the standard first, then copy it here,
@@ -79,7 +79,7 @@ git commit -m "Update repeater data YYYY-MM-DD"
 git push
 ```
 
-GitHub Pages serves the `docs/` folder automatically.
+The live site serves the `docs/` folder and picks up a push to `master` within about 10 minutes.
 
 ---
 
@@ -87,7 +87,7 @@ GitHub Pages serves the `docs/` folder automatically.
 
 ```
 turkey-repeaters/
-├── docs/                  # GitHub Pages root
+├── docs/                  # Web root
 │   ├── index.html         # Website
 │   ├── assets/family.css  # aprsagent.com family look (a copy, see above)
 │   └── data/

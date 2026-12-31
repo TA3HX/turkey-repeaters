@@ -4,8 +4,12 @@ Projenin güncel durumu, açık işler ve bilinen tuzaklar. Sürüm geçmişi `C
 
 ## Durum — 2026-12-31
 
-- Site: https://repeaters.aprsagent.com (`docs/CNAME`), depo `TA3HX/turkey-repeaters`. Eski
-  `TA3HRJ` adresi yönlendiriyor.
+- Site: https://repeaters.aprsagent.com, depo `TA3HX/turkey-repeaters`. Eski `TA3HRJ` adresi
+  yönlendiriyor.
+- Barındırma 2026-12-28'den beri projenin kendi sunucusunda: push edilen sürüm en geç ~10 dakikada
+  çekiliyor. GitHub Pages yedek; "built" durumu canlı sitenin güncellendiğini göstermez. Yayın,
+  canlıdaki `sw.js` sürümüne ve `data/repeaters.min.json` içindeki `count` değerine bakılarak
+  doğrulanır. `docs/CNAME` ve Pages ayarları değiştirilmez.
 - Veri: 567 kayıt. `repeaters.json` ile `repeaters.min.json` alan alan aynı.
 - Service worker önbelleği `v7`.
 - Repodaki `firestore.rules` yayındaki kural (2026-10-23'te canlıda denendi).

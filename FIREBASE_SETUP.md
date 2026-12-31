@@ -46,7 +46,7 @@
 git add -A && git commit -m "Add Firebase config" && git push
 ```
 
-GitHub Pages will update automatically within a few minutes.
+The live site picks up the push within about 10 minutes.
 
 ## Security Notes
 
